@@ -6,6 +6,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Alterado
+
+- README com diagrama da arquitetura em Mermaid, atalho para rodar localmente e link para o estudo de caso no portfólio.
+
 ## [0.2.0] - 2026-10-20
 
 Transferências, reenvio idempotente, extrato e entrega contínua com Docker.
