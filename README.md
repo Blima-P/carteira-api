@@ -12,6 +12,10 @@ O foco do projeto é demonstrar requisitos essenciais de sistemas financeiros:
 - **Idempotência**: uma falha de rede que faça o cliente reenviar a requisição não processa a transferência duas vezes.
 - **Segurança**: autenticação via JWT.
 
+📖 **[Estudo de caso no portfólio](https://blima-p.github.io/Portfolio/projetos/carteira-api.html)**: problema, decisões, provas e limites do projeto.
+
+▶️ **Rodar agora** (só precisa de Java 21; o PostgreSQL sobe embarcado): `./mvnw spring-boot:test-run` e abra o [Swagger UI](http://localhost:8080/swagger-ui/index.html). Detalhes em [Como rodar](#como-rodar).
+
 ## Destaques
 
 O que vale olhar primeiro, e onde está a prova de cada item:
@@ -69,6 +73,28 @@ Próximos passos possíveis:
 ## Arquitetura
 
 **Monólito modular** ([Spring Modulith](https://spring.io/projects/spring-modulith)) com **arquitetura hexagonal** dentro de cada módulo. Decisão registrada em [ADR 0001](docs/adr/0001-monolito-modular-hexagonal.md).
+
+```mermaid
+flowchart TB
+    cliente(["Cliente<br/>REST · JWT"])
+    subgraph monolito["Monólito modular · Spring Modulith"]
+        transacao["<b>transacao</b><br/>depósitos, transferências e extrato"]
+        usuario["<b>usuario</b><br/>cadastro e login"]
+        carteira["<b>carteira</b><br/>saldo e livro-razão"]
+        compartilhado["<b>compartilhado</b><br/>segurança (JWT) e erros RFC 9457"]
+    end
+    db[("PostgreSQL<br/>constraints e trigger")]
+
+    cliente --> transacao
+    cliente --> usuario
+    cliente -- "consulta de saldo" --> carteira
+    transacao -- UsuarioApi --> usuario
+    transacao -- CarteiraApi --> carteira
+    usuario -. "evento UsuarioCadastrado" .-> carteira
+    monolito -- "JPA · Flyway" --> db
+```
+
+Cadastro e login em `usuario` são públicos; as demais rotas exigem o token JWT. Todos os módulos gravam no mesmo PostgreSQL, que garante as regras críticas com constraints e trigger.
 
 ```text
 com.braga.carteiradigital
